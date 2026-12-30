@@ -30,3 +30,19 @@ Loosening a solver's own error limit does not count as a speed-up. Misses are ke
 **What could go wrong.** Rough changes in the time step can make the run unstable, or slow its approach to the steady answer. A step that is quicker to calculate is then no gain.
 
 **Plan.** Time all four values on the coarse ship hull (114,199 cells). Run the best one for the full 4,000 steps and apply the marks above. The unchanged run had not fully settled at that point, so if the drag differs by more than 1%, continue both before deciding.
+
+## Experiment 2: a column of water collapses
+
+*Written 2026-12-29, 19:09 CST, before the solver's first run.*
+
+**Question.** Does our small [graphics-card water solver](../solver/free_surface.py) move a water surface correctly?
+
+**Compared with.** Martin and Moyce's 1952 experiment, Table 2, for a column 2.25 inches wide and twice as tall.
+
+| Check | Pass mark |
+|---|---|
+| Time for the front to reach each of nine distances | Within 10% of the middle of the readings |
+| Amount of water | Constant to 0.1% |
+| Change between the two finest grids | No more than 5% |
+
+**A pass would not show** that the solver can find a hull's drag. It has no moving stream, no hull and no towing-tank check yet.
