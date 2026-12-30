@@ -6,6 +6,8 @@ PhysForge improves simulation software. When a program does not support some har
 
 Three programs run side by side. None replaces another.
 
+The [validation wish list](validation-backlog.md) says which physics questions an aircraft project needs answered first.
+
 ## A. Make OpenFOAM faster on any computer
 
 | Step | State |
