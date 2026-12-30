@@ -9,4 +9,5 @@ Read [docs/handoff.md](docs/handoff.md) before you run or change anything on a c
 - **Spend nothing.** No purchases, cloud services or paid tests.
 - **Keep private details private.** Full reports stay in `work/`, which Git ignores. Never commit computer names, addresses, account names or home folders, or name the owner's computer model.
 - **Never claim what was not measured.** "Compiles", "ran on the card", "right answer" and "faster" are four different claims.
+- **Publish methods, not patents.** This project files no patents. Describe each new method, algorithm or speed-up in enough detail for someone else to rebuild it, with exact settings and measured results, so that nobody can patent it later. The policy is in the aircraft project's [guide](https://github.com/Jthora/the_sea_duck_project/blob/main/docs/prior-art/README.md). Code changed from OpenFOAM stays under OpenFOAM's licence, GPL-3.0.
 - Run `bash tests/run_all.sh` before each commit. Commit and push only if the person you work for has agreed.
