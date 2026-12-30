@@ -151,9 +151,30 @@ def collect(b: Box, before: wp.array(dtype=wp.int32), mark: wp.array(dtype=wp.in
     extra[i] = s
 
 
+@wp.kernel
+def add_up(mass: wp.array(dtype=wp.float32), extra: wp.array(dtype=wp.float32), total: wp.array(dtype=wp.float64)):
+    i = wp.tid(); wp.atomic_add(total, 0, wp.float64(mass[i]) + wp.float64(extra[i]))
+
+
+@wp.kernel
+def find_front(b: Box, fill: wp.array(dtype=wp.float32), last: wp.array(dtype=wp.int32)):
+    """The furthest cell on the floor that is more than half full."""
+    x = wp.tid()
+    if fill[x] > 0.5: wp.atomic_max(last, 0, x)
+
+
+def pick_device(name="auto", require_cuda=False):
+    """auto, cpu or cuda:0. Never swaps a card for the processor silently: exits with code 4 if a wanted card is missing."""
+    import sys
+    wp.config.quiet = True; wp.init(); card = wp.is_cuda_available()
+    if (require_cuda or name.startswith("cuda")) and (not card or name == "cpu"): print("NO CARD: this run was told to use CUDA, and Warp cannot"); sys.exit(4)
+    return ("cuda:0" if card else "cpu") if name == "auto" else name
+
+
 class Tank:
-    def __init__(self, fill, gravity, viscosity, eddy=0.0256, solid=None, periodic_z=False, device=None):
-        """fill: numpy array [z, y, x] from 0 (gas) to 1 (water). solid: the same shape, True where there is a wall."""
+    def __init__(self, fill, gravity, viscosity, eddy=0.0256, solid=None, periodic_z=False, device=None, record=False):
+        """fill: numpy array [z, y, x] from 0 (gas) to 1 (water). solid: the same shape, True where there is a wall.
+        record: on a card, replay two recorded steps (a CUDA graph) instead of launching each loop from Python."""
         import numpy as np
         self.shape = fill.shape; nz, ny, nx = fill.shape; self.cells = fill.size; self.device = device = wp.get_device(device)
         b = Box(); b.n = wp.vec3i(nx, ny, nz); b.periodic_z = int(periodic_z); b.gravity = gravity; b.viscosity = viscosity; b.eddy = eddy; self.box = b
@@ -167,10 +188,21 @@ class Tank:
         self.f, self.g = (wp.zeros((19, self.cells), dtype=wp.float32, device=device) for _ in "ab")
         self.flag, self.mark, self.mark2 = one(wp.int32, kind), one(wp.int32), one(wp.int32); self.fill = one(wp.float32, fill.astype(np.float32))
         self.mass, self.new_mass, self.extra, self.share, self.density = (one(wp.float32) for _ in range(5)); self.vel, self.new_vel = one(wp.vec3), one(wp.vec3)
-        top = float((fill > 0).any(axis=(0, 2)).sum()); self.steps = 0
+        top = float((fill > 0).any(axis=(0, 2)).sum()); self.steps = 0; self.record = bool(record) and device.is_cuda; self.pair = None
+        self.total, self.last = wp.zeros(1, dtype=wp.float64, device=device), wp.zeros(1, dtype=wp.int32, device=device)
         wp.launch(set_up, self.cells, [b, self.fill, self.flag, top, self.f, self.mass, self.vel], device=device)
 
     def advance(self, count):
+        if self.record and count > 1:                                                  # two steps, so that the swapped arrays end where they began
+            if self.pair is None:
+                with wp.ScopedCapture(device=self.device) as c: self._steps(2)
+                self.pair = c.graph; self.where = (self.f, self.mass)
+            if self.where[0] is self.f and self.where[1] is self.mass:
+                for _ in range(count // 2): wp.capture_launch(self.pair)
+                self.steps += count // 2 * 2; count = count % 2
+        self._steps(count); self.steps += count
+
+    def _steps(self, count):
         b, n, d = self.box, self.cells, self.device
         for _ in range(count):
             wp.launch(move, n, [b, self.f, self.g, self.flag, self.mark, self.mass, self.new_mass, self.extra, self.fill, self.vel, self.new_vel, self.density], device=d)
@@ -179,7 +211,15 @@ class Tank:
             wp.launch(convert, n, [b, self.mark, self.mark2, self.flag, self.g, self.new_mass, self.vel, self.new_vel, self.density, self.fill, self.share], device=d)
             wp.launch(collect, n, [b, self.mark, self.mark2, self.share, self.extra], device=d)
             self.f, self.g = self.g, self.f; self.mass, self.new_mass = self.new_mass, self.mass
-        self.steps += count
 
-    def water(self): return float(self.mass.numpy().astype("f8").sum() + self.extra.numpy().astype("f8").sum())
+    def water(self):
+        """Total water, added up where the data is."""
+        self.total.zero_(); wp.launch(add_up, self.cells, [self.mass, self.extra, self.total], device=self.device); return float(self.total.numpy()[0])
+
+    def front(self):
+        """How far the water has run along the floor of the first slice, in cells. Reads back three numbers, not the whole field."""
+        self.last.fill_(-1); wp.launch(find_front, self.box.n[0], [self.box, self.fill, self.last], device=self.device); k = int(self.last.numpy()[0])
+        if k < 0: return 0.0
+        return k + 1 + (float(self.fill[k + 1:k + 2].numpy()[0]) if k + 1 < self.box.n[0] else 0.0)
+
     def level(self): return self.fill.numpy().reshape(self.shape)

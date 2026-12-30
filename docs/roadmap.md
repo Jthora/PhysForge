@@ -12,7 +12,7 @@ Three programs run side by side. None replaces another.
 |---|---|
 | Profile a hull run | [Done](bottlenecks.md) |
 | Loosen the smoothing setting | [Done, a miss](pass-marks.md#experiment-1-the-time-step-smoothing). 1.07 times at best |
-| Do the smoothing in a better order | [Written, being tested](pass-marks.md#experiment-3-the-same-smoothing-with-less-work) |
+| Do the smoothing in a better order | [Same answer after a full run. Speed not yet a pass](pass-marks.md#experiment-3-the-same-smoothing-with-less-work) |
 | Start each grid from the coarser grid's answer, and stop when the drag has settled | Next |
 | Swap our case's smoothers for ones that also work on a card, and measure the cost | After that |
 
@@ -74,16 +74,4 @@ A faster program can pass the first and third while the simulation still misses 
 
 ## Running it on an NVIDIA computer
 
-Use a computer whose owner agrees, and leave its system, drivers and other programs as they are. The memory test takes under a minute, needs 1 GB of free memory and installs nothing.
-
-```bash
-bash tools/memory_speed/run.sh
-```
-
-For the solver, install NVIDIA Warp and NumPy ([one way to do it](https://github.com/Jthora/the_sea_duck_project/blob/main/compute/README.md)), then:
-
-```bash
-python solver/dam_break.py --width 32 64 96 128
-```
-
-Send back the printed lines and the kind of processor and card. Leave out computer names and anything else personal.
+Follow [the handoff guide](handoff.md). It covers the first session, daily running and the next tasks in order.

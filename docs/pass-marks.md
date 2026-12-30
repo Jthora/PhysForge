@@ -65,12 +65,12 @@ Loosening a solver's own error limit does not count as a speed-up. Misses are ke
 | Drag after a full run | Within 1% of the unchanged run |
 | Time for the whole run | At least 15% less |
 
-**Result so far, 2026-12-29, 19:24 CST.**
+**Result, 2026-12-29, 19:33 CST: the answers pass, the speed does not yet.**
 
 | Check | Result |
 |---|---|
 | Every smoothed value | **Pass.** Never lower than OpenFOAM's, and at most 0.9% higher, over 25 steps |
-| Drag after a full run | Running |
+| Drag after a full run | **Pass.** Changed by 0.02% after [4,000 steps](../experiments/ordered-smoothing-full-dtc-coarse.json) |
 | Time | **Not passed yet.** About 14% less processor time for each step, in 8 timings against 4. The mark is 15% of clock time for a whole run |
 
 The smoothing step itself fell from about 0.05 to 0.2 seconds down to about 0.005. In [the timing file](../experiments/ordered-smoothing-speed-dtc-coarse.json), "wave" is OpenFOAM's method. Both "unchanged" and "ordered" are the new one, because it is this program's default. Those two should be equal, and they differ by 8%, so the gain is uncertain by about that much.

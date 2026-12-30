@@ -12,15 +12,23 @@ It began as part of [the Sea Duck project](https://github.com/Jthora/the_sea_duc
 
 | Program | State |
 |---|---|
-| **A. OpenFOAM on any computer** | [Profiled](docs/bottlenecks.md) on a hull. Our first change to its code does one step at least 8 times faster in early checks, with values within 0.9%. The full run is being tested |
+| **A. OpenFOAM on any computer** | [Profiled](docs/bottlenecks.md) on a hull. Our first change to its code does one step at least 8 times faster in early checks. A full ship run gave the same drag within 0.02%. The whole run gained about 14% in short tests, which is still uncertain |
 | **B. OpenFOAM on graphics cards** | [Source read](docs/openfoam-source-map.md). Most parts are ready in version 2612. Two that ships need are missing, and we plan to write them |
 | **C. Our own solver for graphics cards** | [Runs a collapsing column of water](docs/pass-marks.md#experiment-2-a-column-of-water-collapses) within 7.3% of a 1952 experiment. One of its three pass marks is still missed |
 
-**Nothing here has run on a graphics card yet.** All results so far come from a laptop processor. [The roadmap](docs/roadmap.md) says what comes next.
+**Nothing here has run on a graphics card yet.** All results so far come from a laptop processor. [Progress](docs/progress.md) shows what has been proved, and [the roadmap](docs/roadmap.md) says what comes next.
+
+**Do you have an NVIDIA computer, large or small?** Start with [the handoff guide](docs/handoff.md).
 
 ## Try it
 
 You need Python 3.8 or newer. The first tool also needs a running OpenFOAM simulation.
+
+Find out what your computer can do, and test it. This installs nothing:
+
+```bash
+python3 tools/qualify.py
+```
 
 See where a running `interFoam` simulation spends its time:
 
@@ -46,10 +54,16 @@ Build OpenFOAM's `interFoam` with the faster smoothing. This needs an installed 
 cd openfoam/interFoamFast && wmake        # makes work/bin/interFoamFast
 ```
 
-Run the water solver, after installing the free packages `warp-lang` and `numpy`:
+Run the water solver, after installing the free packages `warp-lang` and `numpy`. Add `--require-cuda` to stop if no card is used:
 
 ```bash
 python solver/dam_break.py
+```
+
+Run every check that needs no graphics card, in about a minute:
+
+```bash
+bash tests/run_all.sh
 ```
 
 ## How we work

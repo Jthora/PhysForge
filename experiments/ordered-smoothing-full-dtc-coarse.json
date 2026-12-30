@@ -1,0 +1,21 @@
+{
+ "entry": "PIMPLE/smoothMethod",
+ "date": "2026-12-29 19:23 CST",
+ "value": "ordered",
+ "steps": 4000,
+ "cores": 4,
+ "elapsed_seconds_per_step": 0.141,
+ "force_before": [
+  -16.972,
+  1631.316,
+  3923.49
+ ],
+ "force_after": [
+  -16.974,
+  1631.326,
+  3923.503
+ ],
+ "drag_change_percent": 0.02,
+ "wobble_before": 0.339,
+ "wobble_after": 0.338
+}
