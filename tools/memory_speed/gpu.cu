@@ -3,7 +3,7 @@
 #include <cuda_runtime.h>
 #include <cstdio>
 #include <cstdlib>
-#define CHECK(x) do { cudaError_t e = (x); if (e != cudaSuccess) { printf("CUDA fault: %s\n", cudaGetErrorString(e)); exit(1); } } while (0)
+#define CHECK(x) do { cudaError_t fault = (x); if (fault != cudaSuccess) { printf("CUDA fault: %s\n", cudaGetErrorString(fault)); exit(1); } } while (0)
 template <class T> __global__ void fill(T *a, T *b, T *c, size_t n) { size_t i = blockIdx.x * (size_t)blockDim.x + threadIdx.x; if (i < n) { a[i] = 0; b[i] = 1; c[i] = 2; } }
 template <class T> __global__ void triad(T *a, const T *b, const T *c, size_t n) { size_t i = blockIdx.x * (size_t)blockDim.x + threadIdx.x; if (i < n) a[i] = b[i] + T(3) * c[i]; }
 template <class T> void test(const char *name) {
