@@ -1,0 +1,46 @@
+{
+ "entry": "PIMPLE/rDeltaTSmoothingCoeff",
+ "date": "2026-12-29 19:05 CST",
+ "cores": 4,
+ "steps": 60,
+ "measured": "processor seconds per step",
+ "unchanged": [
+  0.2011,
+  0.194,
+  0.1677
+ ],
+ "changed": {
+  "0.1": {
+   "seconds": [
+    0.1934,
+    0.1815,
+    0.1464
+   ],
+   "times_faster": 1.069
+  },
+  "0.2": {
+   "seconds": [
+    0.4013,
+    0.3634,
+    0.3074
+   ],
+   "times_faster": 0.534
+  },
+  "0.5": {
+   "seconds": [
+    0.37,
+    0.2955,
+    0.2877
+   ],
+   "times_faster": 0.657
+  },
+  "1": {
+   "seconds": [
+    0.3677,
+    0.2936,
+    0.2817
+   ],
+   "times_faster": 0.661
+  }
+ }
+}

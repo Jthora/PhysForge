@@ -1,0 +1,113 @@
+{
+ "date": "2026-12-29 19:17 CST",
+ "device": "processor",
+ "limits": {
+  "front_percent": 10,
+  "water_percent": 0.1,
+  "between_grids_percent": 5
+ },
+ "checks": {
+  "front": true,
+  "water": true,
+  "grids": false
+ },
+ "passed": false,
+ "runs": [
+  {
+   "cells_across": 32,
+   "cells": 21760,
+   "steps": 3312,
+   "seconds": 7.9,
+   "million_updates_per_second": 9.1,
+   "clock_shift": 0.215,
+   "front_times": {
+    "1.89": 1.702,
+    "2.33": 2.158,
+    "2.78": 2.56,
+    "3.22": 2.827,
+    "3.67": 3.171,
+    "4.11": 3.498,
+    "5.0": 4.113,
+    "5.89": 4.903,
+    "7.0": 5.586
+   },
+   "front_error_percent": {
+    "1.89": 3.8,
+    "2.33": 7.6,
+    "2.78": 8.0,
+    "3.22": 5.5,
+    "3.67": 5.5,
+    "4.11": 4.9,
+    "5.0": 0.9,
+    "5.89": 9.6,
+    "7.0": 8.8
+   },
+   "worst_front_error_percent": 9.6,
+   "water_change_percent": -0.0
+  },
+  {
+   "cells_across": 64,
+   "cells": 87040,
+   "steps": 6160,
+   "seconds": 55.4,
+   "million_updates_per_second": 9.7,
+   "clock_shift": 0.231,
+   "front_times": {
+    "1.89": 1.67,
+    "2.33": 2.05,
+    "2.78": 2.388,
+    "3.22": 2.76,
+    "3.67": 3.122,
+    "4.11": 3.397,
+    "5.0": 3.959,
+    "5.89": 4.844,
+    "7.0": 5.405
+   },
+   "front_error_percent": {
+    "1.89": 1.8,
+    "2.33": 2.2,
+    "2.78": 0.8,
+    "3.22": 3.0,
+    "3.67": 3.9,
+    "4.11": 1.9,
+    "5.0": -2.8,
+    "5.89": 8.2,
+    "7.0": 5.3
+   },
+   "worst_front_error_percent": 8.2,
+   "water_change_percent": 1e-05
+  },
+  {
+   "cells_across": 96,
+   "cells": 195840,
+   "steps": 8976,
+   "seconds": 194.5,
+   "million_updates_per_second": 9.0,
+   "clock_shift": 0.264,
+   "front_times": {
+    "1.89": 1.685,
+    "2.33": 2.076,
+    "2.78": 2.425,
+    "3.22": 2.875,
+    "3.67": 3.078,
+    "4.11": 3.409,
+    "5.0": 4.031,
+    "5.89": 4.559,
+    "7.0": 5.345
+   },
+   "front_error_percent": {
+    "1.89": 2.7,
+    "2.33": 3.5,
+    "2.78": 2.3,
+    "3.22": 7.3,
+    "3.67": 2.4,
+    "4.11": 2.2,
+    "5.0": -1.1,
+    "5.89": 1.9,
+    "7.0": 4.1
+   },
+   "worst_front_error_percent": 7.3,
+   "water_change_percent": 1e-05
+  }
+ ]
+}

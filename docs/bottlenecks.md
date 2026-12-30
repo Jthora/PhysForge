@@ -25,7 +25,7 @@ The limit comes from Amdahl's law: if a part takes a share *p* of the time, remo
 
 **The pressure solver has little left to do.** Each step solves for pressure twice, and each solve needs about 3.7 rounds. The method steps gently towards a steady flow, so the last answer is already a good guess. Pressure takes a larger share in runs that follow time closely, so those need their own profile.
 
-**One setting is worth testing first.** This tutorial smooths the time-step size with a coefficient of 0.05. OpenFOAM's own default is 0.1, and 1 turns it off. [The experiment](pass-marks.md#experiment-1-the-time-step-smoothing) needs no new software.
+**The smoothing earns its time.** We tried [less of it](pass-marks.md#experiment-1-the-time-step-smoothing). OpenFOAM's usual value, 0.1 instead of this case's 0.05, saved 7%. Anything rougher made the pressure so much harder to solve that the run slowed down.
 
 **A large gain needs everything moved together.** To run twice as fast through a graphics card, at least half of the work must move there, and the data must stay there between parts.
 

@@ -108,7 +108,7 @@ def convert(b: Box, before: wp.array(dtype=wp.int32), mark: wp.array(dtype=wp.in
             new_vel: wp.array(dtype=wp.vec3), density: wp.array(dtype=wp.float32), fill: wp.array(dtype=wp.float32),
             share: wp.array(dtype=wp.float32)):
     """Gives every cell its new kind, and works out the water that no longer fits in it."""
-    i = wp.tid(); me = mark[i]; now = me; rho = density[i]; share[i] = 0.0; vel[i] = new_vel[i]
+    i = wp.tid(); me = mark[i]; now = int(me); rho = float(density[i]); share[i] = 0.0; vel[i] = new_vel[i]
     if me == WALL: flag[i] = WALL; fill[i] = 0.0; return
     if me == FILLS: now = WATER
     if me == EMPTIES: now = GAS
@@ -117,14 +117,14 @@ def convert(b: Box, before: wp.array(dtype=wp.int32), mark: wp.array(dtype=wp.in
             j = neighbour(b, i, CX[q], CY[q], CZ[q])
             if j >= 0 and mark[j] == EMPTIES: now = SURFACE
     if before[i] == GAS and now == SURFACE:                                            # new surface cell: copy its neighbours' motion
-        n = float(0.0); rho = 0.0; u = wp.vec3(0.0, 0.0, 0.0)
+        n = float(0.0); rho = float(0.0); u = wp.vec3(0.0, 0.0, 0.0)
         for q in range(1, 19):
             j = neighbour(b, i, CX[q], CY[q], CZ[q])
             if j >= 0 and (before[j] == WATER or before[j] == SURFACE): n += 1.0; rho += density[j]; u += new_vel[j]
         if n > 0.0: rho = rho / n; u = u / n
         for q in range(19): g[q, i] = equilibrium(q, rho, u)
         vel[i] = u
-    full = 1.0 + rho; keep = mass[i]
+    full = 1.0 + rho; keep = float(mass[i])
     if now == WATER: keep = full
     elif now == GAS: keep = 0.0
     else: keep = wp.clamp(mass[i], 0.0, full)

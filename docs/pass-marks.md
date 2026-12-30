@@ -31,6 +31,8 @@ Loosening a solver's own error limit does not count as a speed-up. Misses are ke
 
 **Plan.** Time all four values on the coarse ship hull (114,199 cells). Run the best one for the full 4,000 steps and apply the marks above. The unchanged run had not fully settled at that point, so if the drag differs by more than 1%, continue both before deciding.
 
+**Result, 2026-12-29, 19:11 CST: a miss.** The best value, 0.1, took 7% less time for each step, and the mark is 15%. Values of 0.2 and above were slower, by 1.5 to 1.9 times. With rougher time steps the second pressure solve needed about 30 rounds instead of 4, which cost more than the smoothing had. Timings are in [smoothing-speed-dtc-coarse.json](../experiments/smoothing-speed-dtc-coarse.json). They cover the first 60 steps after the change, on a laptop that was also doing other work. The full-length accuracy run was not made, because no value earned it.
+
 ## Experiment 2: a column of water collapses
 
 *Written 2026-12-29, 19:09 CST, before the solver's first run.*
@@ -46,3 +48,17 @@ Loosening a solver's own error limit does not count as a speed-up. Misses are ke
 | Change between the two finest grids | No more than 5% |
 
 **A pass would not show** that the solver can find a hull's drag. It has no moving stream, no hull and no towing-tank check yet.
+
+## Experiment 3: the same smoothing with less work
+
+*Written 2026-12-29, 19:17 CST, before the changed program's first run.*
+
+**Question.** Can [a different order of work](../openfoam/interFoamFast/orderedSmooth.H) give the smoothing's answer sooner?
+
+**Idea.** The smoothing spreads large values outwards, and OpenFOAM revisits cells as larger values arrive. Starting from the largest value and working down lets each cell pass its value on about once. The answer is the same, because the rule has only one solution.
+
+| Check | Pass mark |
+|---|---|
+| Every smoothed value | Within 1% of OpenFOAM's, which ignores changes smaller than that |
+| Drag after a full run | Within 1% of the unchanged run |
+| Time for the whole run | At least 15% less |

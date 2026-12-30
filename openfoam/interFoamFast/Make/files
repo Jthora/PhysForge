@@ -1,0 +1,3 @@
+interFoamFast.C
+
+EXE = ../../work/bin/interFoamFast
