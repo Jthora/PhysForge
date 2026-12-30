@@ -1,0 +1,42 @@
+{
+ "date": "2026-12-29 18:57 CST",
+ "processes": 4,
+ "samples": 13916,
+ "parts": [
+  {
+   "part": "Water surface",
+   "percent": 21.9,
+   "of_which_waiting": 3.3
+  },
+  {
+   "part": "Building equations and field arithmetic",
+   "percent": 21.6,
+   "of_which_waiting": 2.6
+  },
+  {
+   "part": "Pressure, solving",
+   "percent": 21.3,
+   "of_which_waiting": 4.5
+  },
+  {
+   "part": "Smoothing the time-step size",
+   "percent": 19.4,
+   "of_which_waiting": 6.1
+  },
+  {
+   "part": "Turbulence",
+   "percent": 13.9,
+   "of_which_waiting": 2.3
+  },
+  {
+   "part": "Other matrix solving",
+   "percent": 1.6,
+   "of_which_waiting": 0.4
+  },
+  {
+   "part": "Pressure, preparing the solver",
+   "percent": 0.4,
+   "of_which_waiting": 0.0
+  }
+ ]
+}
