@@ -31,7 +31,7 @@ Shares are from [our profile](bottlenecks.md). "Ready" means that the source has
 |---|---|---|
 | The rule `linuxARM64Nvidia-gpu` targets `cc90`, NVIDIA's large ARM servers | Build setting | Copy the rule and change the target to the small computer's type |
 | It asks for `mem:unified`. Small ARM computers share memory in a different way | Hardware and compiler | Try `mem:managed` first. This is the least certain step |
-| NVIDIA says its HPC compiler supports only server ARM chips. One owner still [got it working on a small one](https://forums.developer.nvidia.com/t/using-nvc-s-stdpar-on-jetson-xavier-nx/154204) with a 2020 version | Compiler support | Test one 20-line loop before trying OpenFOAM |
+| NVIDIA says its HPC compiler supports only server ARM chips. One owner still [got it working on a small one](https://forums.developer.nvidia.com/t/154204) with a 2020 version | Compiler support | Test one 20-line loop before trying OpenFOAM |
 | The open compiler AdaptiveCpp has a rule for Intel and AMD computers only (`linux64Acpp`) | Build setting | Make `linuxARM64Acpp`. The visible differences are `-m64` and the name |
 | Neither compiler works | Compiler support | Write a CUDA version of `for_each_n` and `transform_n`, compiled with `nvcc`, for the few loops that matter. OpenFOAM has a rule for `.cu` files |
 | The limiter and the smoothing | Missing code | Below |
