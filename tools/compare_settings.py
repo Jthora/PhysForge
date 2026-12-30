@@ -2,8 +2,9 @@
 """Runs one OpenFOAM case twice, as it is and with one setting changed, and compares time and forces.
 
     python3 tools/compare_settings.py CASE --file system/fvSolution --entry PIMPLE/rDeltaTSmoothingCoeff --value 0.5
-    ... --rounds 3 --steps 100         speed only: takes turns, so that a busy computer affects both alike
-    ... --full 4000                    accuracy: runs the changed case from the start and compares the forces
+    ... --value 0.1 0.2 0.5            several values share the same unchanged runs
+    ... --rounds 3 --steps 60          speed only: takes turns, so that a busy computer affects all alike
+    ... --full 4000                    accuracy: runs the changed case from the start and compares the forces (one value)
 
 CASE must be built and split between processors already. It is never changed: the copies go in --work.
 Plain Python 3.8 or newer. OPENFOAM_CMD is a command that starts OpenFOAM and accepts -c "command".
@@ -55,24 +56,25 @@ def drag(case):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("case", type=pathlib.Path); a.add_argument("--file", required=True); a.add_argument("--entry", required=True); a.add_argument("--value", required=True)
-    a.add_argument("--rounds", type=int, default=3); a.add_argument("--steps", type=int, default=100); a.add_argument("--full", type=int, default=0)
+    a.add_argument("case", type=pathlib.Path); a.add_argument("--file", required=True); a.add_argument("--entry", required=True); a.add_argument("--value", required=True, nargs="+")
+    a.add_argument("--rounds", type=int, default=3); a.add_argument("--steps", type=int, default=60); a.add_argument("--full", type=int, default=0)
     a.add_argument("--work", type=pathlib.Path, default=pathlib.Path("compare-work")); a.add_argument("--out", type=pathlib.Path); a = a.parse_args()
-    source, work = a.case.resolve(), a.work.resolve(); out = dict(entry=a.entry, value=a.value, date=time.strftime("%Y-%m-%d %H:%M %Z"))
+    source, work = a.case.resolve(), a.work.resolve(); out = dict(entry=a.entry, date=time.strftime("%Y-%m-%d %H:%M %Z"))
+    if a.full and len(a.value) > 1: sys.exit("--full takes one value")
     if a.full:
-        c = work / "full"; n, t = clone(source, c, "0"); entry(c, a.file, a.entry, a.value); r = run(c, n, t, a.full)
+        c = work / "full"; n, t = clone(source, c, "0"); entry(c, a.file, a.entry, a.value[0]); r = run(c, n, t, a.full)
         (new, wobble), (old, old_wobble) = drag(c), drag(source)
-        out.update(steps=a.full, cores=n, elapsed_seconds_per_step=round(r["elapsed_s"], 4), force_before=[round(x, 3) for x in old], force_after=[round(x, 3) for x in new],
+        out.update(value=a.value[0], steps=a.full, cores=n, elapsed_seconds_per_step=round(r["elapsed_s"], 4), force_before=[round(x, 3) for x in old], force_after=[round(x, 3) for x in new],
                    drag_change_percent=round(100 * (new[0] / old[0] - 1), 2), wobble_before=round(old_wobble, 3), wobble_after=round(wobble, 3))
     else:
-        t = {"before": [], "after": []}
+        sides = [None] + a.value; t = {v: [] for v in sides}
         for i in range(a.rounds):
-            for side in (("before", "after") if i % 2 == 0 else ("after", "before")):
-                c = work / side; n, first = clone(source, c, "latest")
-                if side == "after": entry(c, a.file, a.entry, a.value)
-                r = run(c, n, first, a.steps); t[side].append(r["processor_s"]); print("round %d %-6s %.4f s a step" % (i + 1, side, r["processor_s"]), flush=True)
-        b, f = (statistics.median(t[k]) for k in ("before", "after"))
-        out.update(cores=n, steps=a.steps, seconds_per_step_before=t["before"], seconds_per_step_after=t["after"], faster_times=round(b / f, 3))
+            for v in (sides if i % 2 == 0 else sides[::-1]):
+                c = work / "speed"; n, first = clone(source, c, "latest")
+                if v is not None: entry(c, a.file, a.entry, v)
+                t[v].append(round(run(c, n, first, a.steps)["processor_s"], 4)); print("round %d  %-10s %.4f s a step" % (i + 1, v or "unchanged", t[v][-1]), flush=True)
+        base = statistics.median(t[None])
+        out.update(cores=n, steps=a.steps, measured="processor seconds per step", unchanged=t[None], changed={v: dict(seconds=t[v], times_faster=round(base / statistics.median(t[v]), 3)) for v in a.value})
     print(json.dumps(out, indent=1))
     if a.out: a.out.parent.mkdir(parents=True, exist_ok=True); a.out.write_text(json.dumps(out, indent=1) + "\n")
 

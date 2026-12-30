@@ -8,7 +8,7 @@
 
 **How much of the work moves.** Pressure solving is [about 22% of our run](bottlenecks.md). Any add-on that only solves matrices can make the whole run at most about 1.3 times faster.
 
-**How fast the memory is.** These simulations mostly wait for memory. On one small ARM computer with a built-in NVIDIA card, owners measured about [55 GB/s for the processor](https://forums.developer.nvidia.com/t/jetson-agx-orin-32gb-measured-memory-bandwidth-much-lower-than-theoretical-spec/331766) and 152 GB/s for the card. Moving the same method there could therefore gain about 3 times. That ratio is our estimate, and `tools/memory_speed/run.sh` tests it. A desktop or data-centre card has far faster memory of its own, so published gains from those do not carry over.
+**How fast the memory is.** These simulations mostly wait for memory. On one small ARM computer with a built-in NVIDIA card, owners measured about [55 GB/s for the processor](https://forums.developer.nvidia.com/t/331766) and 152 GB/s for the card. Moving the same method there could therefore gain about 3 times. That ratio is our estimate, and `tools/memory_speed/run.sh` tests it. A desktop or data-centre card has far faster memory of its own, so published gains from those do not carry over.
 
 Going well beyond 3 times on such a computer needs a method that touches less memory for each answer.
 
