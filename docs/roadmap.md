@@ -1,48 +1,86 @@
 # Roadmap
 
-*Written 2026-12-29, 19:02 CST, and changed at 19:16 after the first experiments. The gains are estimates until an experiment replaces them.*
+*First written 2026-12-29, 19:02 CST. Rewritten at 19:20 CST, after the first experiments and a reading of OpenFOAM's source. Gains are estimates until an experiment replaces them.*
 
-Each step has a reason to stop.
+PhysForge improves simulation software. When a program does not support some hardware, we ask what it would take to add that support. All the programs we use are open, and we may change them.
 
-| Step | What we do | Possible gain | State, or reason to stop |
-|---|---|---|---|
-| 1 | [Change the smoothing setting](pass-marks.md#experiment-1-the-time-step-smoothing) | We hoped for 1.25 times | **Done, a miss.** 1.07 times at best |
-| 2 | Run our [water solver](../solver/free_surface.py), the memory test and the profiler on a computer with an NVIDIA card | Shows the real speed of the card | **Ready to run.** Stop if the card is under 5 times faster than the same computer's processor |
-| 3 | Extend the solver: three dimensions, a stream of water, a still hull, and thin slowed layers along it | 5 to 20 times, if it is accurate enough | Stop if it misses the ship's drag by more than 15% on three grids |
-| 4 | Compile OpenFOAM v2612 for the card and run a dam break, then a ship hull | About 2 times, up to 3 if the water surface moves too | Stop if it cannot be compiled within a few sessions, or the whole run gains less than 1.5 times |
-| 5 | Start each grid from the coarser grid's answer, and stop when the drag has settled | Unknown, perhaps 1.5 to 3 times | Stop if the settled drag depends on the starting point |
-| 6 | Add a matrix-only graphics solver | At most 1.3 times on our runs | Only worth doing if a new profile shows pressure above half of the time |
+Three programs run side by side. None replaces another.
 
-Step 3 is the hard one. Our solver uses the same small cells everywhere, while OpenFOAM uses large cells far from the hull. The solver will need a mix of cell sizes, or many more cells, before it can compete on a hull.
+## A. Make OpenFOAM faster on any computer
 
-## How this maps to the targets
-
-| Target | Likely route |
+| Step | State |
 |---|---|
-| 2 times | Step 5 without a graphics card, or step 4 with one |
-| 5 times | Steps 4 and 5 together, if both work. Gains overlap, so they cannot simply be multiplied |
-| 10 to 20 times | Step 3 only, on a small built-in card. A large desktop card changes this |
+| Profile a hull run | [Done](bottlenecks.md) |
+| Loosen the smoothing setting | [Done, a miss](pass-marks.md#experiment-1-the-time-step-smoothing). 1.07 times at best |
+| Do the smoothing in a better order | [Written, being tested](pass-marks.md#experiment-3-the-same-smoothing-with-less-work) |
+| Start each grid from the coarser grid's answer, and stop when the drag has settled | Next |
+| Swap our case's smoothers for ones that also work on a card, and measure the cost | After that |
 
-## Our recommendations
+## B. Put OpenFOAM on graphics cards
 
-- **First graphics-card run:** our own small water solver, because it exists, conserves water and needs only one free package.
-- **OpenFOAM on the card:** version 2612 as released. If only the water-surface step is missing, we would port that step and offer it back to OpenFOAM.
-- **Long term:** keep OpenFOAM on the processor as the reference. Use a lattice Boltzmann solver for quick comparisons of many shapes, then check the best few with OpenFOAM.
-- **A full solver of our own:** decide after step 2. A fast card and a passed water-column test would justify step 3.
+The [source map](openfoam-source-map.md) names the files, the obstacles and the checks.
 
-## Fewer simulations also save time
+| Step | Needs a graphics card? | State |
+|---|---|---|
+| Rewrite the water-surface limiter with OpenFOAM's own card loops, and check it on a processor | No | Next |
+| Do the smoothing one band at a time as card loops | No, except to time it | After the limiter |
+| Compile a 20-line loop on a small ARM computer, with NVIDIA's compiler and with AdaptiveCpp | Yes | Ready to prepare |
+| Build v2612 there, and run the dam break and the coarse ship | Yes | After the 20-line loop |
+| Profile again, and join loops that read the same data | Yes | After that |
+| Offer finished pieces to OpenFOAM | No | A maintainer decides when |
 
-Screen many shapes with formulas and old tank tests, simulate a few on coarse grids, and refine only the best. Now and then, simulate a shape the quick methods rejected, to check that they are not throwing away good ones.
+## C. Our own solver for graphics cards
 
-## For whoever runs step 2
+| Step | State |
+|---|---|
+| [Water solver](../solver/free_surface.py) against a [1952 experiment](pass-marks.md#experiment-2-a-column-of-water-collapses) | Runs. Close to the measurements, but not yet a pass |
+| Time it on an NVIDIA card | Ready to run |
+| Three dimensions, a stream of water and a still hull | After the timing |
+| Large cells far from the hull, and thin slowed layers along it | The hard part |
+| Compare with the ship hull in a towing tank, on three grids | The test that counts |
 
-Use a computer whose owner agrees, and leave its system, drivers and other programs as they are. The memory test needs under a minute and 1 GB of free memory. It installs nothing, and skips the graphics half if NVIDIA's `nvcc` compiler is missing.
+## Work limits, and what happens at each one
+
+Each approach gets a limit so that effort stays in proportion. Reaching a limit starts a review. It does not end the goal.
+
+| If this happens | Then |
+|---|---|
+| A build fails after about three working sessions | Write down exactly why, then try the next compiler route in the source map |
+| A card version gains under 1.5 times | Profile it, find what is still on the processor or waiting for memory, and move or join that |
+| Memory speed is the limit | Cut the traffic: join loops, drop temporary fields, use smaller numbers where a check allows |
+| A method does not suit a card | Look for another method with the same answer, as we did for the smoothing |
+| Two reviews in a row find no better idea | Pause that approach, publish what we learned, and move the effort to another program |
+
+## Targets
+
+| Whole run, compared with today | Likely route |
+|---|---|
+| 1.2 times | The new smoothing order, on any computer |
+| 2 to 3 times | Program A's remaining steps, or program B on a small built-in card |
+| 5 times | Programs A and B together, with joined loops |
+| 10 to 20 times | Program C, or program B on a large desktop card |
+
+Gains overlap, so they cannot simply be multiplied.
+
+## Three separate scores
+
+A result always says which of these it is about.
+
+- **Numbers:** does the changed program give the same answer as the original?
+- **Physics:** does the simulation agree with a real experiment?
+- **Speed:** how long does the whole run take?
+
+A faster program can pass the first and third while the simulation still misses the experiment. That is the case for one hull in the Sea Duck project, whose lift is 25% too low on a coarse grid.
+
+## Running it on an NVIDIA computer
+
+Use a computer whose owner agrees, and leave its system, drivers and other programs as they are. The memory test takes under a minute, needs 1 GB of free memory and installs nothing.
 
 ```bash
 bash tools/memory_speed/run.sh
 ```
 
-For the solver, install NVIDIA Warp and NumPy (the Sea Duck project has [a script](https://github.com/Jthora/the_sea_duck_project/blob/main/compute/README.md)), then:
+For the solver, install NVIDIA Warp and NumPy ([one way to do it](https://github.com/Jthora/the_sea_duck_project/blob/main/compute/README.md)), then:
 
 ```bash
 python solver/dam_break.py --width 32 64 96 128

@@ -49,6 +49,8 @@ Loosening a solver's own error limit does not count as a speed-up. Misses are ke
 
 **A pass would not show** that the solver can find a hull's drag. It has no moving stream, no hull and no towing-tank check yet.
 
+**Result, 2026-12-29, 19:16 CST: a miss, on one of three marks.** The front stayed within 7.3% of the measurements on the finest grid, 96 cells across the column. The amount of water did not change. The two finest grids still differed by 5.9% at one distance, and the mark is 5%. The simulated slice is one cell thick, so splashes cannot break up sideways as real ones do. That is our guess at the cause. Numbers are in [water-column-processor.json](../experiments/water-column-processor.json).
+
 ## Experiment 3: the same smoothing with less work
 
 *Written 2026-12-29, 19:17 CST, before the changed program's first run.*

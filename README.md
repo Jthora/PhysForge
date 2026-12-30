@@ -10,15 +10,13 @@ It began as part of [the Sea Duck project](https://github.com/Jthora/the_sea_duc
 
 *29 December 2026. This is the first day.*
 
-| Part | State |
+| Program | State |
 |---|---|
-| Where OpenFOAM's time goes on a hull | [Measured](docs/bottlenecks.md) on a laptop |
-| Which graphics-card projects could help | [Compared](docs/gpu-options.md) from their own documents. None has been run here yet |
-| First speed-up, a change to one setting | [Pass marks set](docs/pass-marks.md), experiment next |
-| Processor and graphics memory test | Processor half works. The graphics half has never been compiled |
-| A solver of our own | Not started. [The roadmap](docs/roadmap.md) says what would justify one |
+| **A. OpenFOAM on any computer** | [Profiled](docs/bottlenecks.md) on a hull. Our first change to its code does one step at least 8 times faster in early checks, with values within 0.9%. The full run is being tested |
+| **B. OpenFOAM on graphics cards** | [Source read](docs/openfoam-source-map.md). Most parts are ready in version 2612. Two that ships need are missing, and we plan to write them |
+| **C. Our own solver for graphics cards** | [Runs a collapsing column of water](docs/pass-marks.md#experiment-2-a-column-of-water-collapses) within 7.3% of a 1952 experiment. One of its three pass marks is still missed |
 
-**PhysForge has not made anything run on a graphics card yet.**
+**Nothing here has run on a graphics card yet.** All results so far come from a laptop processor. [The roadmap](docs/roadmap.md) says what comes next.
 
 ## Try it
 
@@ -42,11 +40,23 @@ Try one changed setting on an OpenFOAM case, without touching the original:
 python3 tools/compare_settings.py path/to/case --file system/fvSolution --entry PIMPLE/rDeltaTSmoothingCoeff --value 0.5
 ```
 
+Build OpenFOAM's `interFoam` with the faster smoothing. This needs an installed OpenFOAM v2606 with its compiler tools:
+
+```bash
+cd openfoam/interFoamFast && wmake        # makes work/bin/interFoamFast
+```
+
+Run the water solver, after installing the free packages `warp-lang` and `numpy`:
+
+```bash
+python solver/dam_break.py
+```
+
 ## How we work
 
 - The ordinary processor version stays as the reference and always works. Every speed-up is optional.
 - A result includes the time for the whole program, the change in the answer, and the misses.
-- Smallest change first. A new solver comes last, if at all.
+- When a program does not support something, we look at what it would take to add it.
 - Nothing here needs paid software, a purchase or a system upgrade.
 
 ## Folders
@@ -54,7 +64,9 @@ python3 tools/compare_settings.py path/to/case --file system/fvSolution --entry 
 | Folder | Contents |
 |---|---|
 | [docs](docs/) | Measurements, options, pass marks and roadmap |
-| [tools](tools/) | The three programs above |
+| [tools](tools/) | Profiler, memory test and settings comparison |
+| [openfoam](openfoam/) | Our changes to OpenFOAM |
+| [solver](solver/) | Our own water solver and its first test |
 | [experiments](experiments/) | Results as small JSON files |
 
 ## Licence
