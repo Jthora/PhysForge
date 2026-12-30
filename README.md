@@ -85,4 +85,6 @@ bash tests/run_all.sh
 
 ## Licence
 
-Not chosen yet, so for now the usual copyright rules apply. The suggestion is Apache 2.0 for our own tools and GPL 3.0 or later for anything built into OpenFOAM, which uses that licence.
+GPL-3.0-or-later for everything here, chosen on 2026-12-30. OpenFOAM uses the same licence, so changed solvers can be shared with it. The text is in [LICENSE](LICENSE).
+
+PhysForge files no patents. New methods are published in enough detail to rebuild them, so that nobody can patent them later.
