@@ -1,0 +1,33 @@
+{
+ "entry": "PIMPLE/smoothMethod",
+ "date": "2026-12-29 19:17 CST",
+ "cores": 4,
+ "steps": 100,
+ "measured": "processor seconds per step",
+ "unchanged": [
+  0.1757,
+  0.1653,
+  0.1538,
+  0.1876
+ ],
+ "changed": {
+  "wave": {
+   "seconds": [
+    0.218,
+    0.1953,
+    0.1965,
+    0.2454
+   ],
+   "times_faster": 0.823
+  },
+  "ordered": {
+   "seconds": [
+    0.2058,
+    0.1851,
+    0.1666,
+    0.1818
+   ],
+   "times_faster": 0.929
+  }
+ }
+}
